@@ -1,0 +1,27 @@
+# Entornos virtuales (NUNCA se suben a Git)
+.venv/
+venv/
+env/
+
+# Caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Empaquetado y distribución
+build/
+dist/
+*.egg-info/
+
+# Base de datos local y variables de entorno secretas
+*.db
+*.sqlite3
+.env
+
+# Editores / Sistema Operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
