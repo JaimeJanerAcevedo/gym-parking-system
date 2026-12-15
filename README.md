@@ -66,7 +66,12 @@ uvicorn app.main:app --reload
 | :--- | :--- | :--- |
 | `GET` | `/health` | Verifica que el proceso de la API esté activo |
 | `GET` | `/api/v1/parking/status` | Consulta cupos totales, ocupados, disponibles y tarifa (Display LED) |
+| `PUT` | `/api/v1/parking/config` | Actualiza tarifa por hora, cupos y horas gratis del negocio |
 | `POST` | `/api/v1/parking/entry` | Registra el ingreso de un vehículo (carro o moto) y emite recibo |
+| `POST` | `/api/v1/parking/validate` | Liquida y valida el ticket en el kiosco (aplica 2h Gym y antifraude) |
+| `POST` | `/api/v1/gym-members` | Registra un afiliado del gimnasio (autogenera código `GYM-XXXX` opcional) |
+| `GET` | `/api/v1/gym-members` | Lista los afiliados registrados en el gimnasio |
+| `PATCH` | `/api/v1/gym-members/{code}/status` | Activa o suspende la mensualidad de un afiliado |
 
 ---
 

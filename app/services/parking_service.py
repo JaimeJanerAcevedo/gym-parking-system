@@ -5,7 +5,11 @@ from sqlalchemy.orm import Session
 
 from app.models.parking_config import ParkingConfig
 from app.models.parking_ticket import ParkingTicket, TicketStatus
-from app.schemas.parking import ParkingStatusResponse, normalize_and_validate_plate
+from app.schemas.parking import (
+    ParkingConfigUpdateRequest,
+    ParkingStatusResponse,
+    normalize_and_validate_plate,
+)
 
 
 class ParkingFullError(Exception):
@@ -28,6 +32,22 @@ def get_or_create_config(db: Session) -> ParkingConfig:
         db.add(config)
         db.commit()
         db.refresh(config)
+    return config
+
+
+def update_parking_config(
+    db: Session,
+    payload: ParkingConfigUpdateRequest,
+) -> ParkingConfig:
+    """Actualiza las tarifas, cupos y parámetros del negocio."""
+    config = get_or_create_config(db)
+    config.business_name = payload.business_name.strip()
+    config.total_spaces = payload.total_spaces
+    config.hourly_rate_cop = payload.hourly_rate_cop
+    config.gym_free_hours = payload.gym_free_hours
+    config.exit_grace_minutes = payload.exit_grace_minutes
+    db.commit()
+    db.refresh(config)
     return config
 
 

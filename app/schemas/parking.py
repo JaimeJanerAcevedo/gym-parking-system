@@ -63,3 +63,26 @@ class ParkingStatusResponse(BaseModel):
     hourly_rate_cop: int
     gym_free_hours: int
     is_full: bool
+
+
+class ParkingConfigUpdateRequest(BaseModel):
+    """Parámetros comerciales actualizables para adaptar el sistema a otro negocio."""
+
+    business_name: str = Field(..., min_length=2, max_length=120)
+    total_spaces: int = Field(..., ge=1, le=10000)
+    hourly_rate_cop: int = Field(..., ge=0, le=500000)
+    gym_free_hours: int = Field(..., ge=0, le=24)
+    exit_grace_minutes: int = Field(..., ge=1, le=120)
+
+
+class ParkingConfigResponse(BaseModel):
+    """Configuración comercial vigente del parqueadero."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    business_name: str
+    total_spaces: int
+    hourly_rate_cop: int
+    gym_free_hours: int
+    exit_grace_minutes: int

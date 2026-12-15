@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 import app.models  # noqa: F401 - Garantiza que SQLAlchemy registre todas las tablas
+from app.api.gym_members import router as gym_members_router
 from app.api.parking import router as parking_router
 from app.core.database import Base, engine
 
@@ -28,6 +29,7 @@ app = FastAPI(
 )
 
 app.include_router(parking_router)
+app.include_router(gym_members_router)
 
 
 @app.get("/health", tags=["Sistema"])

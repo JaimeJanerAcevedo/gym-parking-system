@@ -11,3 +11,6 @@ DEFAULT_TOTAL_SPACES: int = 200
 DEFAULT_HOURLY_RATE_COP: int = 2000
 DEFAULT_GYM_FREE_HOURS: int = 2
 DEFAULT_EXIT_GRACE_MINUTES: int = 15
+
+# Seguridad en kiosco: máximo de intentos fallidos al ingresar código del Gym por ticket
+MAX_GYM_CODE_ATTEMPTS: int = 3

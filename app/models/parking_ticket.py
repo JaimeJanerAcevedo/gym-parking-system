@@ -45,4 +45,5 @@ class ParkingTicket(Base):
 
     is_gym_member: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     gym_member_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    failed_gym_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     amount_paid_cop: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
