@@ -4,8 +4,8 @@ Construimos el sistema de forma incremental, probando y documentando cada bloque
 
 - [x] **Bloque 1: Cimientos, Arquitectura y Calidad (PEP 8 + Smoke Test)**
   - Estructura en capas (`app/`), entorno virtual, configuración de `ruff` y `pytest`, `ADR-001` y endpoint `/health`.
-- [ ] **Bloque 2: Modelado de Datos y Conexión a Base de Datos**
-  - Configuración de SQLAlchemy (`SQLite`), modelo de `GymMember` (miembros del gimnasio) y `ParkingTicket` (sesión/recibo de parqueo con estados claros).
+- [x] **Bloque 2: Modelado de Datos y Conexión a Base de Datos**
+  - Configuración de SQLAlchemy 2.0 (`SQLite`), `ParkingConfig` (tarifa editable de 2000 COP/h y cupos), `GymMember` (código único) y `ParkingTicket` (estados `ACTIVE` -> `VALIDATED` -> `EXITED`) + `ADR-002` y tests en memoria.
 - [ ] **Bloque 3: Lógica de Entrada y Control de Cupos (200 espacios)**
   - Validación y normalización de placas, verificación de vehículo ya adentro, descuento de cupos disponibles y generación de recibo de entrada + tests.
 - [ ] **Bloque 4: Motor de Tarifas y Kiosco de Pago / Validación**
