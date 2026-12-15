@@ -61,6 +61,13 @@ uvicorn app.main:app --reload
 * Documentación interactiva (Swagger UI): `http://127.0.0.1:8000/docs`
 * Health check: `http://127.0.0.1:8000/health`
 
+### Endpoints disponibles hasta ahora
+| Método | Ruta | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Verifica que el proceso de la API esté activo |
+| `GET` | `/api/v1/parking/status` | Consulta cupos totales, ocupados, disponibles y tarifa (Display LED) |
+| `POST` | `/api/v1/parking/entry` | Registra el ingreso de un vehículo (carro o moto) y emite recibo |
+
 ---
 
 ## Calidad de Código y Pruebas
