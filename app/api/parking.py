@@ -1,4 +1,4 @@
-"""Endpoints HTTP para disponibilidad, configuración, entrada y kiosco de pago."""
+"""Endpoints HTTP para disponibilidad, configuración, entrada, kiosco y salida."""
 
 from typing import Annotated
 
@@ -12,13 +12,19 @@ from app.schemas.parking import (
     ParkingConfigUpdateRequest,
     ParkingStatusResponse,
     TicketEntryResponse,
+    TicketExitResponse,
     VehicleEntryRequest,
+    VehicleExitRequest,
 )
 from app.schemas.payment import TicketValidationRequest, TicketValidationResponse
 from app.services.parking_service import (
+    ExitGracePeriodExpiredError,
     ParkingFullError,
+    TicketNotValidatedError,
     VehicleAlreadyInsideError,
+    VehicleNotInsideError,
     get_parking_status,
+    process_vehicle_exit,
     register_vehicle_entry,
     update_parking_config,
 )
@@ -120,5 +126,25 @@ def validate_ticket_at_kiosk(
     except GymAttemptsExceededError as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(exc),
+        ) from exc
+
+
+@router.post("/exit", response_model=TicketExitResponse)
+def register_vehicle_exit(
+    payload: VehicleExitRequest,
+    db: DbSession,
+) -> TicketExitResponse:
+    """Verifica el estado validado y ventana de gracia; abre barrera y libera cupo."""
+    try:
+        return process_vehicle_exit(db, payload.plate)
+    except VehicleNotInsideError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except (TicketNotValidatedError, ExitGracePeriodExpiredError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
             detail=str(exc),
         ) from exc

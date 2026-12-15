@@ -53,6 +53,33 @@ class TicketEntryResponse(BaseModel):
     available_spaces: int
 
 
+class VehicleExitRequest(BaseModel):
+    """Datos recibidos por el lector/operador en la barrera de salida."""
+
+    plate: str = Field(..., examples=["ABC-123"])
+
+    @field_validator("plate")
+    @classmethod
+    def validate_plate_format(cls, value: str) -> str:
+        """Normaliza y valida el formato de la placa antes de verificar salida."""
+        return normalize_and_validate_plate(value)
+
+
+class TicketExitResponse(BaseModel):
+    """Confirmación de apertura de barrera de salida y liberación de cupo."""
+
+    ticket_id: int
+    plate: str
+    status: TicketStatus
+    entry_time: datetime
+    validated_at: datetime
+    exit_time: datetime
+    total_paid_cop: int
+    available_spaces: int
+    barrier_opened: bool
+    message: str
+
+
 class ParkingStatusResponse(BaseModel):
     """Estado en tiempo real del parqueadero (alimenta el tablero/display LED)."""
 

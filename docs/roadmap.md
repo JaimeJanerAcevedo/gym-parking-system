@@ -10,8 +10,8 @@ Construimos el sistema de forma incremental, probando y documentando cada bloque
   - Normalización y validación de placas colombianas (carro `ABC123` y moto `ABC12D`), prevención de doble ingreso activo, endpoint de estado/display LED (`GET /api/v1/parking/status`) y registro de entrada (`POST /api/v1/parking/entry`) + tests.
 - [x] **Bloque 4: Motor de Tarifas, Afiliados del Gym y Kiosco de Pago / Validación**
   - Gestión de afiliados (`GYM-XXXX`), tarifa editable por negocio, liquidación por **hora o fracción** (Miembro Gym 2h gratis vs Visitante), bloqueo antifraude tras 3 intentos fallidos (`ADR-003`) y validación universal (incluso en `$0`) + tests.
-- [ ] **Bloque 5: Control de Barrera de Salida**
-  - Verificación de estado validado/pagado, ventana de gracia para salir tras validar, liberación del cupo y bloqueo si no pasó por el punto de pago + tests.
+- [x] **Bloque 5: Control de Barrera de Salida y Mapa Visual de Arquitectura**
+  - Endpoint `POST /api/v1/parking/exit`, verificación de ticket `VALIDATED`, ventana de gracia de 15 minutos con recálculo de excedente (sin doble cobro), liberación de cupo, `docs/mapa-arquitectura.md` y tests de ciclo completo.
 - [ ] **Bloque 6: Interfaz Web Interactiva (Las 3 Estaciones)**
   - Interfaz web conectada a la API simulando: Pantalla de Entrada, Kiosco de Pago/Validación, Barrera de Salida y Tablero de Cupos en vivo.
 - [ ] **Bloque 7 (Fase 2): Adaptador de Reconocimiento de Placas por Imagen (OCR)**

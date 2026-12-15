@@ -1,4 +1,6 @@
-"""Lógica de negocio para control de cupos e ingreso de vehículos."""
+"""Lógica de negocio para control de cupos, entrada y barrera de salida."""
+
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -8,6 +10,7 @@ from app.models.parking_ticket import ParkingTicket, TicketStatus
 from app.schemas.parking import (
     ParkingConfigUpdateRequest,
     ParkingStatusResponse,
+    TicketExitResponse,
     normalize_and_validate_plate,
 )
 
@@ -20,8 +23,27 @@ class VehicleAlreadyInsideError(Exception):
     """Se lanza cuando una placa intenta entrar teniendo ya un ticket activo adentro."""
 
 
+class VehicleNotInsideError(Exception):
+    """Se lanza en la barrera de salida si la placa no está registrada adentro."""
+
+
+class TicketNotValidatedError(Exception):
+    """Se lanza si el vehículo intenta salir sin haber validado su recibo en kiosco."""
+
+
+class ExitGracePeriodExpiredError(Exception):
+    """Se lanza si superó los minutos de gracia entre validar en kiosco y salir."""
+
+
 # Estados en los que el vehículo sigue ocupando físicamente un espacio adentro.
 INSIDE_STATUSES = (TicketStatus.ACTIVE, TicketStatus.VALIDATED)
+
+
+def _ensure_utc(dt: datetime) -> datetime:
+    """Garantiza zona horaria UTC para comparaciones seguras de fechas."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def get_or_create_config(db: Session) -> ParkingConfig:
@@ -105,3 +127,61 @@ def register_vehicle_entry(db: Session, raw_plate: str) -> ParkingTicket:
     db.commit()
     db.refresh(ticket)
     return ticket
+
+
+def process_vehicle_exit(
+    db: Session,
+    raw_plate: str,
+    current_time: datetime | None = None,
+) -> TicketExitResponse:
+    """Verifica validación y tiempo de gracia; abre barrera y libera 1 cupo."""
+    plate = normalize_and_validate_plate(raw_plate)
+    now = _ensure_utc(current_time or datetime.now(UTC))
+
+    ticket = db.scalar(
+        select(ParkingTicket).where(
+            ParkingTicket.plate == plate,
+            ParkingTicket.status.in_(INSIDE_STATUSES),
+        )
+    )
+    if ticket is None:
+        raise VehicleNotInsideError(
+            f"No hay ningún vehículo registrado adentro con la placa {plate}."
+        )
+
+    if ticket.status == TicketStatus.ACTIVE or ticket.validated_at is None:
+        raise TicketNotValidatedError(
+            f"Salida denegada: la placa {plate} debe validar su recibo en el kiosco."
+        )
+
+    config = get_or_create_config(db)
+    validated_at = _ensure_utc(ticket.validated_at)
+    grace_limit = timedelta(minutes=config.exit_grace_minutes)
+
+    if (now - validated_at) > grace_limit:
+        # Venció el tiempo de gracia: vuelve a ACTIVE para liquidar excedente en kiosco
+        ticket.status = TicketStatus.ACTIVE
+        db.commit()
+        raise ExitGracePeriodExpiredError(
+            f"Superó los {config.exit_grace_minutes} minutos de gracia para salir. "
+            "Regrese al kiosco para validar/pagar el tiempo excedente."
+        )
+
+    ticket.status = TicketStatus.EXITED
+    ticket.exit_time = now
+    db.commit()
+    db.refresh(ticket)
+
+    current_status = get_parking_status(db)
+    return TicketExitResponse(
+        ticket_id=ticket.id,
+        plate=ticket.plate,
+        status=ticket.status,
+        entry_time=ticket.entry_time,
+        validated_at=validated_at,
+        exit_time=now,
+        total_paid_cop=ticket.amount_paid_cop,
+        available_spaces=current_status.available_spaces,
+        barrier_opened=True,
+        message="Barrera abierta. Cupo liberado, buen viaje.",
+    )

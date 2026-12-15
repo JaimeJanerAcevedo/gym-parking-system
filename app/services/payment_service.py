@@ -146,8 +146,8 @@ def validate_and_pay_ticket(
             f"El ticket de la placa {plate} ya fue validado y está listo para salir."
         )
 
-    applied_code: str | None = None
-    is_gym_member = False
+    applied_code: str | None = ticket.gym_member_code
+    is_gym_member = ticket.is_gym_member
     if gym_member_code:
         member = _verify_gym_membership(db, ticket, gym_member_code)
         is_gym_member = True
@@ -162,22 +162,27 @@ def validate_and_pay_ticket(
         is_gym_member=is_gym_member,
     )
 
+    # Si revalida tras vencer los 15 min de gracia, descuenta lo que ya había pagado.
+    already_paid = ticket.amount_paid_cop
+    additional_due_cop = max(0, breakdown.amount_cop - already_paid)
+    accumulated_paid_cop = already_paid + additional_due_cop
+
     ticket.status = TicketStatus.VALIDATED
     ticket.validated_at = now
     ticket.is_gym_member = is_gym_member
     ticket.gym_member_code = applied_code
-    ticket.amount_paid_cop = breakdown.amount_cop
+    ticket.amount_paid_cop = accumulated_paid_cop
     db.commit()
     db.refresh(ticket)
 
-    if breakdown.amount_cop == 0:
+    if additional_due_cop == 0:
         msg = (
-            "Recibo validado con beneficio Gym ($0 COP). "
+            "Recibo validado sin saldo pendiente ($0 COP). "
             "Barrera de salida autorizada."
         )
     else:
         msg = (
-            f"Pago procesado por ${breakdown.amount_cop} COP. "
+            f"Pago procesado por ${additional_due_cop} COP. "
             "Barrera de salida autorizada."
         )
 
@@ -191,7 +196,8 @@ def validate_and_pay_ticket(
         billed_hours=breakdown.billed_hours,
         free_hours_applied=breakdown.free_hours_applied,
         chargeable_hours=breakdown.chargeable_hours,
-        amount_paid_cop=breakdown.amount_cop,
+        amount_paid_cop=additional_due_cop,
+        total_ticket_paid_cop=accumulated_paid_cop,
         is_gym_member=is_gym_member,
         gym_member_code=applied_code,
         message=msg,

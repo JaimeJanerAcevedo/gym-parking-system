@@ -48,6 +48,7 @@ class TicketValidationResponse(BaseModel):
     free_hours_applied: int
     chargeable_hours: int
     amount_paid_cop: int
+    total_ticket_paid_cop: int
     is_gym_member: bool
     gym_member_code: str | None
     message: str

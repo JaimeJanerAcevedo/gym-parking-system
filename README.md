@@ -17,7 +17,7 @@ Este proyecto resuelve ese cuello de botella automatizando todo el ciclo:
 
 ## Arquitectura del Proyecto
 
-El sistema sigue una **arquitectura en capas** que separa la captura de la placa (texto manual en Fase 1, imagen/OCR en Fase 2) de las reglas del negocio. Ver detalle completo en [ADR-001: Arquitectura y Stack](docs/adr/001-arquitectura-y-stack.md) y el avance en [Roadmap](docs/roadmap.md).
+El sistema sigue una **arquitectura en capas** que separa la captura de la placa (texto manual en Fase 1, imagen/OCR en Fase 2) de las reglas del negocio. Ver guía visual en [Mapa de Arquitectura](docs/mapa-arquitectura.md), detalle en [ADR-001](docs/adr/001-arquitectura-y-stack.md) y avance en [Roadmap](docs/roadmap.md).
 
 ```text
 .
@@ -69,6 +69,7 @@ uvicorn app.main:app --reload
 | `PUT` | `/api/v1/parking/config` | Actualiza tarifa por hora, cupos y horas gratis del negocio |
 | `POST` | `/api/v1/parking/entry` | Registra el ingreso de un vehículo (carro o moto) y emite recibo |
 | `POST` | `/api/v1/parking/validate` | Liquida y valida el ticket en el kiosco (aplica 2h Gym y antifraude) |
+| `POST` | `/api/v1/parking/exit` | Verifica validación y ventana de gracia (15 min), abre barrera y libera cupo |
 | `POST` | `/api/v1/gym-members` | Registra un afiliado del gimnasio (autogenera código `GYM-XXXX` opcional) |
 | `GET` | `/api/v1/gym-members` | Lista los afiliados registrados en el gimnasio |
 | `PATCH` | `/api/v1/gym-members/{code}/status` | Activa o suspende la mensualidad de un afiliado |
